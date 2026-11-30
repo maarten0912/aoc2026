@@ -1,0 +1,3 @@
+#!/bin/sh
+# Not `uv run`: it forwards Ctrl+C a second time, which would end watch mode.
+cd "$(dirname "$0")" && uv sync --quiet && exec .venv/bin/python -m aoclib "$@"

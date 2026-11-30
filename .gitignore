@@ -1,0 +1,13 @@
+# Puzzle inputs and puzzle text must not be published (adventofcode.com/about),
+# so only the code in a day folder is tracked.
+days/*/*
+!days/*/*.py
+
+.env
+.venv/
+__pycache__/
+spark-warehouse/
+metastore_db/
+artifacts/
+derby.log
+.DS_Store
