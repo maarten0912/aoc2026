@@ -93,4 +93,10 @@ def part1(p: Puzzle):
     return p.lines.select(F.col("line").cast("long").alias("n")).agg(F.sum("n"))
 ```
 
+[examples/techniques.py](examples/techniques.py) has a worked example per shape
+on small made-up inputs: parsing lines, windows over `i`, grouping blocks,
+neighbour joins on the grid, a breadth-first search loop, `p.spark` for
+generated data and SQL, and `p.is_example`. Run them with
+`uv run python -m examples.techniques`.
+
 Set `AOC_SPARK_UI=1` to get the Spark UI while a command is running.

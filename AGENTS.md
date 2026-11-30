@@ -40,6 +40,7 @@ aoclib/puzzle.py       the Puzzle object passed to solutions
 aoclib/spark.py        SparkSession settings
 aoclib/template.py     new solution.py (__DAY__ and __YEAR__ are replaced)
 days/dayNN/            solution.py is tracked, everything else is ignored
+examples/techniques.py worked examples of each Puzzle shape, made-up inputs only
 ```
 
 ## Solutions
