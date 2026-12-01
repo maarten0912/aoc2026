@@ -1,10 +1,12 @@
 import argparse
+import os
 import shlex
 import subprocess
 import sys
 import time
 import webbrowser
 from datetime import datetime, timezone
+from pathlib import Path
 
 from . import runner, site
 from .config import LAST_DAY, setting
@@ -143,7 +145,10 @@ def parser() -> argparse.ArgumentParser:
     sub = command("watch", "re-run on every save with a warm Spark session")
     sub.add_argument("-a", "--all-parts", action="store_true", help="also re-run solved parts")
     warmable(command("test", "run the example input", part=True))
-    warmable(command("run", "run the real input", part=True))
+    sub = command("run", "run the real input", part=True)
+    warmable(sub)
+    sub.add_argument("-i", "--input", type=Path, metavar="FILE",
+                     help="run on this file instead (.gz works); answers are not saved")
     command("submit", "submit the next unsolved part", part=True)
     warmable(command("all", "run every day on its real input and check accepted answers",
                      day=False))
@@ -186,8 +191,12 @@ def main() -> None:
                     ok = runner.run_day(day, parts, real=False, full_trace=options.trace,
                                         warm=options.warm)
                 case "run":
+                    if options.input:
+                        options.input = Path(os.environ.get("AOC_CWD", ".")) / options.input
+                        if not options.input.is_file():
+                            sys.exit(f"no such file: {options.input}")
                     ok = runner.run_day(day, parts, examples=False, full_trace=options.trace,
-                                        warm=options.warm)
+                                        warm=options.warm, input_file=options.input)
                 case "submit":
                     ok = submit(day, options.part, options.trace)
     except site.SiteError as error:

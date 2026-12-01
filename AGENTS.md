@@ -22,6 +22,7 @@ local Spark 4. User-facing usage is in [README.md](README.md).
 ```bash
 ./aoc test 3        # example input, exit code 1 on mismatch
 ./aoc run 3 -p 2    # real input, one part
+./aoc run 3 -i f.gz # another input file, answers not saved
 ./aoc all           # regression check across all days
 ```
 

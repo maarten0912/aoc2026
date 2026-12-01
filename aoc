@@ -1,3 +1,4 @@
 #!/bin/sh
 # Not `uv run`: it forwards Ctrl+C a second time, which would end watch mode.
+export AOC_CWD="$PWD"  # to resolve relative paths given as arguments
 cd "$(dirname "$0")" && uv sync --quiet && exec .venv/bin/python -m aoclib "$@"

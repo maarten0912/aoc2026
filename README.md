@@ -55,6 +55,13 @@ solution you edited last. `-p 1` or `-p 2` selects a part.
 `--trace` shows full stack traces. `--warm` (test, run, all) runs a throwaway
 query first, so the first part's time does not include about 1.3 s of JVM warm-up.
 
+`./aoc run 1 -i big.txt.gz` runs on another file instead, for stress tests. Its
+answers are only printed, never saved or compared. Spark reads the file itself, so
+`p.lines` and `p.grid` can exceed driver memory; `p.text`, `p.rows` and `p.blocks`
+still load it all into Python. Spark uses every core. A plain text file is read in
+parallel, but a `.gz` cannot be split and is read by a single task, so decompress
+large inputs first.
+
 ## A day folder
 
 Only `solution.py` is committed. Inputs and puzzle text may not be

@@ -6,6 +6,7 @@ import time
 import traceback
 import types
 from decimal import Decimal
+from pathlib import Path
 
 from pyspark import cloudpickle
 from pyspark.sql import DataFrame
@@ -74,12 +75,14 @@ def warm_up() -> None:
     as_answer(counts.agg(F.sum(F.col("n") * F.col("count"))))
 
 
-def solve(module, part: int, text: str, is_example: bool) -> tuple[str | None, float]:
+def solve(
+    module, part: int, text: str | None, is_example: bool, path: Path | None = None
+) -> tuple[str | None, float]:
     spark = get_spark()
     spark.catalog.clearCache()
     function = getattr(module, f"part{part}")
     start = time.perf_counter()
-    answer = as_answer(function(Puzzle(spark, text, is_example)))
+    answer = as_answer(function(Puzzle(spark, text, is_example, path=path)))
     return answer, time.perf_counter() - start
 
 
@@ -138,6 +141,14 @@ def run_input(day: Day, module, part: int) -> bool:
     return ok
 
 
+def run_file(module, part: int, path: Path) -> bool:
+    """A custom input: print the answer, compare it with nothing, save nothing."""
+    answer, seconds = solve(module, part, None, is_example=False, path=path)
+    line(part, path.name, dim("returns None") if answer is None else paint("1", f"→ {answer}"),
+         seconds)
+    return True
+
+
 def run_day(
     day: Day,
     parts=PARTS,
@@ -146,6 +157,7 @@ def run_day(
     skip_solved: bool = False,
     full_trace: bool = False,
     warm: bool = False,
+    input_file: Path | None = None,
 ) -> bool:
     print(paint("1", str(day)))
     try:
@@ -163,6 +175,9 @@ def run_day(
             line(part, "solved", green(f"★ {solved}"))
             continue
         try:
+            if input_file is not None:
+                run_file(module, part, input_file)
+                continue
             outcome = run_example(day, module, part) if examples else True
             if outcome is False:
                 passed = False

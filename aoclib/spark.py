@@ -29,6 +29,8 @@ def get_spark() -> SparkSession:
         # Inputs are a few KB: Spark's default of 200 shuffle partitions is pure overhead.
         "spark.sql.shuffle.partitions": "4",
         "spark.default.parallelism": "4",
+        # Files (large custom inputs) are still split across every core.
+        "spark.sql.leafNodeDefaultParallelism": str(os.cpu_count() or 4),
         "spark.sql.execution.arrow.pyspark.enabled": "true",
         # Recursive CTEs stop at depth 100 by default; grid puzzles go far deeper.
         "spark.sql.cteRecursionLevelLimit": "100000",
@@ -38,7 +40,7 @@ def get_spark() -> SparkSession:
     # PySpark also logs every bad query as JSON; the raised exception already says it.
     for name in ("DataFrameQueryContextLogger", "SQLQueryContextLogger"):
         PySparkLogger.getLogger(name).disabled = True
-    builder = SparkSession.builder.master("local[4]").appName("aoc")
+    builder = SparkSession.builder.master("local[*]").appName("aoc")
     for key, value in config.items():
         builder = builder.config(key, value)
     spark = builder.getOrCreate()
