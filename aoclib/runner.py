@@ -65,6 +65,15 @@ def as_answer(result) -> str | None:
     return str(result)
 
 
+def warm_up() -> None:
+    """Run a throwaway query so the first timed part does not pay for JVM warm-up."""
+    from pyspark.sql import functions as F
+
+    p = Puzzle(get_spark(), "1\n2\n2\n3")
+    counts = p.lines.groupBy(F.col("line").cast("bigint").alias("n")).count()
+    as_answer(counts.agg(F.sum(F.col("n") * F.col("count"))))
+
+
 def solve(module, part: int, text: str, is_example: bool) -> tuple[str | None, float]:
     spark = get_spark()
     spark.catalog.clearCache()
@@ -136,10 +145,13 @@ def run_day(
     real: bool = True,
     skip_solved: bool = False,
     full_trace: bool = False,
+    warm: bool = False,
 ) -> bool:
     print(paint("1", str(day)))
     try:
         module = load(day)
+        if warm:
+            warm_up()
     except Exception:
         report_error(day, full_trace)
         return False

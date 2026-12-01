@@ -52,7 +52,8 @@ solution you edited last. `-p 1` or `-p 2` selects a part.
 | `./aoc all`          | re-run every day and compare with the accepted answers   |
 
 `Ctrl+C` cancels a running solution in watch mode; press it again to quit.
-`--trace` shows full stack traces.
+`--trace` shows full stack traces. `--warm` (test, run, all) runs a throwaway
+query first, so the first part's time does not include about 1.3 s of JVM warm-up.
 
 ## A day folder
 

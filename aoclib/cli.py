@@ -105,11 +105,13 @@ def submit(day: Day, part: int | None, trace: bool) -> bool:
     return verdict == "correct"
 
 
-def run_all(trace: bool) -> bool:
+def run_all(trace: bool, warm: bool) -> bool:
     days = existing_days()
     if not days:
         print("no days yet")
         return True
+    if warm:
+        runner.warm_up()
     start_time = time.perf_counter()
     results = [runner.run_day(day, examples=False, full_trace=trace) for day in days]
     summary = f"{sum(results)}/{len(results)} days ok in {time.perf_counter() - start_time:.1f}s"
@@ -131,15 +133,20 @@ def parser() -> argparse.ArgumentParser:
         sub.add_argument("--trace", action="store_true", help="full stack traces")
         return sub
 
+    def warmable(sub: argparse.ArgumentParser) -> None:
+        sub.add_argument("--warm", action="store_true",
+                         help="warm up Spark first so part timings exclude JVM warm-up")
+
     sub = command("start", "set up today's puzzle, wait for unlock, open it, watch")
     sub.add_argument("--no-open", action="store_true", help="do not open the browser")
     command("new", "create a day folder and download input and example")
     sub = command("watch", "re-run on every save with a warm Spark session")
     sub.add_argument("-a", "--all-parts", action="store_true", help="also re-run solved parts")
-    command("test", "run the example input", part=True)
-    command("run", "run the real input", part=True)
+    warmable(command("test", "run the example input", part=True))
+    warmable(command("run", "run the real input", part=True))
     command("submit", "submit the next unsolved part", part=True)
-    command("all", "run every day on its real input and check accepted answers", day=False)
+    warmable(command("all", "run every day on its real input and check accepted answers",
+                     day=False))
     return root
 
 
@@ -162,7 +169,7 @@ def main() -> None:
     ok = True
     try:
         if options.command == "all":
-            ok = run_all(options.trace)
+            ok = run_all(options.trace, options.warm)
         else:
             day = pick_day(options.command, options.day)
             parts = (options.part,) if getattr(options, "part", None) else PARTS
@@ -176,9 +183,11 @@ def main() -> None:
                     runner.watch(day, skip_solved=not options.all_parts,
                                  full_trace=options.trace)
                 case "test":
-                    ok = runner.run_day(day, parts, real=False, full_trace=options.trace)
+                    ok = runner.run_day(day, parts, real=False, full_trace=options.trace,
+                                        warm=options.warm)
                 case "run":
-                    ok = runner.run_day(day, parts, examples=False, full_trace=options.trace)
+                    ok = runner.run_day(day, parts, examples=False, full_trace=options.trace,
+                                        warm=options.warm)
                 case "submit":
                     ok = submit(day, options.part, options.trace)
     except site.SiteError as error:
